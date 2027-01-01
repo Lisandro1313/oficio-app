@@ -1,36 +1,39 @@
-# Oficio — La red de los que laburan bien
+# 🛠️ Oficio
 
-Maqueta (MVP visual) de una red social local de oficios para **La Plata**:
-descubrí albañiles, electricistas, plomeros, gasistas y pintores, mirá sus
-trabajos reales, reseñas verificadas y disponibilidad. Sin fricción: se navega
-todo **sin registrarte**.
+Prototipo de una red social de oficios para La Plata: encontrar albañiles, electricistas, plomeros, gasistas y pintores a partir de sus trabajos.
 
-> ⚠️ Prototipo con **datos falsos**. No hay backend, pagos ni cuentas reales.
-> El objetivo es validar la *sensación* de uso.
+![Inicio, mapa y perfil (datos de ejemplo)](docs/capturas.png)
+
+> Es una maqueta: las personas, los trabajos y las reseñas son inventados. No tiene servidor, pagos ni cuentas reales.
 
 ## Qué se puede probar
 
-- **Inicio (Feed):** trabajos reales cerca tuyo, filtrables por oficio.
-- **Mapa:** profesionales de tu zona con pins, filtros y "verificados".
-- **Buscar:** escribís en lenguaje natural ("pérdida de agua urgente") y
-  detecta el oficio.
-- **Perfil:** la "carrera" del profesional — trabajos, reseñas, matrícula,
-  recomendaciones de colegas, disponibilidad.
-- **Detalle de trabajo:** foto, ficha, reseña verificada y "Pedir un trabajo
-  parecido".
-- **Guardados:** profesionales a mano para cuando los necesites.
+- **Inicio:** trabajos publicados, con filtro por oficio.
+- **Mapa:** profesionales de la zona, sobre un mapa ilustrado.
+- **Buscar:** se escribe el problema («pérdida de agua urgente») y detecta el oficio.
+- **Perfil:** trabajos, reseñas, matrícula, recomendaciones y disponibilidad.
+- **Guardados:** quedan en el navegador.
 
-## Stack
+Se recorre todo sin registrarse.
 
-- Next.js 15 (App Router) + TypeScript
-- Tailwind CSS v4
-- Deploy en Vercel
+## Tecnologías
 
-## Correr local
+Next.js 15, React, TypeScript y Tailwind CSS 4.
+
+## Cómo correrla
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abrí http://localhost:3000
+Abrí http://localhost:3000.
+
+## Estructura
+
+```
+src/
+├── app/          una carpeta por pantalla
+├── components/   tarjetas, navegación e íconos
+└── lib/data.ts   los datos de ejemplo
+```
