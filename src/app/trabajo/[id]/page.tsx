@@ -1,119 +1,79 @@
-import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
-import { trabajos, getProfesional } from "@/lib/data";
-import { Avatar, OficioBadge, Stars } from "@/components/ui";
-import BackBar from "@/components/BackBar";
-import PedirTrabajo from "@/components/PedirTrabajo";
-import { PinIcon, ShieldIcon } from "@/components/icons";
+import { notFound } from "next/navigation";
+import Puntaje from "@/components/Puntaje";
+import { OFICIOS, ZONAS, getProfesional, getTrabajo, trabajos } from "@/lib/data";
 
-export function generateStaticParams() {
-  return trabajos.map((t) => ({ id: t.id }));
+type Props = { params: Promise<{ id: string }> };
+
+export const dynamicParams = false;
+export const generateStaticParams = () => trabajos.map(({ id }) => ({ id }));
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  return { title: getTrabajo((await params).id)?.titulo };
 }
 
-export default async function TrabajoDetalle({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  const trabajo = trabajos.find((t) => t.id === id);
-  if (!trabajo) notFound();
-  const prof = getProfesional(trabajo.profId);
+export default async function DetalleTrabajo({ params }: Props) {
+  const t = getTrabajo((await params).id);
+  const prof = t && getProfesional(t.profId);
+  if (!t || !prof) notFound();
+
+  const datos = [
+    ["Precio", t.precio],
+    ["Duración", t.duracion],
+    ["Zona", ZONAS[t.zona]],
+    ["Materiales", t.materiales],
+  ];
 
   return (
-    <div>
-      <div className="absolute left-0 right-0 top-0 z-40">
-        <BackBar />
-      </div>
-
-      {/* Foto grande */}
-      <div className="relative h-72 w-full overflow-hidden">
-        <img src={trabajo.img} alt={trabajo.titulo} className="h-full w-full object-cover" />
-        <div className="photo-shade absolute inset-0" />
-        <div className="absolute left-3 top-16">
-          <OficioBadge oficio={trabajo.oficio} />
+    <article className="ancho grid gap-8 py-8 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
+      <figure>
+        <div className="relative aspect-[3/2] overflow-hidden rounded-sm bg-linea">
+          <Image
+            src={t.foto.src}
+            alt={t.foto.alt}
+            fill
+            preload
+            sizes="(min-width: 1024px) 620px, 100vw"
+            className="object-cover"
+          />
         </div>
-        <div className="absolute inset-x-0 bottom-0 p-4">
-          <div className="mb-1 flex items-center gap-1 text-[11px] font-medium text-white/75">
-            <PinIcon size={12} /> {trabajo.barrio} · {trabajo.fecha}
-          </div>
-          <h1 className="text-xl font-extrabold leading-snug text-white drop-shadow">
-            {trabajo.titulo}
-          </h1>
-        </div>
-      </div>
+        <figcaption className="mt-2 text-sm text-gris">Foto ilustrativa: {t.foto.credito}</figcaption>
+      </figure>
 
-      <div className="p-4">
-        {/* Profesional */}
-        {prof && (
-          <Link
-            href={`/perfil/${prof.id}`}
-            className="flex items-center gap-3 rounded-2xl border border-line card-grad p-3"
-          >
-            <Avatar gradient={prof.avatar} inicial={prof.inicial} size={44} />
-            <div className="flex-1">
-              <div className="text-sm font-semibold">{prof.nombre}</div>
-              <div className="flex items-center gap-1 text-xs text-muted">
-                <Stars value={prof.rating} />
-                <span className="font-semibold text-ink">{prof.rating}</span>
-                <span>· {prof.barrio}</span>
-              </div>
+      <div>
+        <p className="text-gris">{OFICIOS[t.oficio]}</p>
+        <h1 className="mt-1 text-4xl sm:text-5xl">{t.titulo}</h1>
+        <p className="mt-4 text-lg">{t.descripcion}</p>
+
+        <dl className="mt-5 border-t border-linea">
+          {datos.map(([nombre, valor]) => (
+            <div key={nombre} className="flex justify-between gap-6 border-b border-linea py-2.5">
+              <dt className="text-gris">{nombre}</dt>
+              <dd className="text-right font-semibold">{valor}</dd>
             </div>
-            <span className="text-xs font-bold text-accent">Ver perfil →</span>
+          ))}
+        </dl>
+
+        <p className="mt-5">
+          Lo hizo{" "}
+          <Link href={`/perfil/${prof.id}`} className="enlace">
+            {prof.nombre}
           </Link>
-        )}
-
-        <p className="mt-4 text-sm leading-relaxed text-ink/90">
-          {trabajo.descripcion}
         </p>
+        <Link href={`/presupuesto?para=${prof.id}&trabajo=${t.id}`} className="boton mt-4 w-full sm:w-auto">
+          Pedir algo parecido
+        </Link>
 
-        {/* Ficha */}
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <Ficha label="Precio" valor={trabajo.precioRango} />
-          <Ficha label="Duración" valor={trabajo.duracion} />
-          <Ficha label="Materiales" valor={trabajo.materiales} full />
-        </div>
-
-        {/* Reseña del cliente */}
-        <div className="mt-4 rounded-2xl border border-accent-soft bg-accent-soft/40 p-3.5">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold">
-              Opinión de {trabajo.review.autor}
-            </span>
-            <Stars value={trabajo.review.rating} />
-          </div>
-          <p className="mt-1.5 text-sm text-muted">“{trabajo.review.texto}”</p>
-          <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400">
-            <ShieldIcon size={12} /> Reseña verificada — contrató por la app
-          </p>
-        </div>
+        <blockquote className="mt-8 border-l-4 border-senal pl-4">
+          <p className="text-lg">{t.resena.texto}</p>
+          <footer className="mt-2 flex gap-3 text-sm text-gris">
+            <cite className="not-italic">{t.resena.autor}</cite>
+            <Puntaje valor={t.resena.rating} />
+          </footer>
+        </blockquote>
       </div>
-
-      {/* Acción */}
-      <div className="sticky bottom-[68px] z-30 border-t border-line bg-surface/85 p-3 backdrop-blur-xl md:bottom-0">
-        <PedirTrabajo trabajo={trabajo.titulo} profesional={prof?.nombre} />
-      </div>
-    </div>
-  );
-}
-
-function Ficha({
-  label,
-  valor,
-  full,
-}: {
-  label: string;
-  valor: string;
-  full?: boolean;
-}) {
-  return (
-    <div
-      className={`rounded-2xl border border-line card-grad p-3.5 ${
-        full ? "col-span-2" : ""
-      }`}
-    >
-      <div className="text-[11px] text-muted">{label}</div>
-      <div className="mt-0.5 text-sm font-semibold">{valor}</div>
-    </div>
+    </article>
   );
 }

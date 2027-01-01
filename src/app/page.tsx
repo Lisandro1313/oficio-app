@@ -1,88 +1,71 @@
-"use client";
+import Link from "next/link";
+import FormBusqueda from "@/components/FormBusqueda";
+import Plano from "@/components/Plano";
+import TarjetaTrabajo from "@/components/TarjetaTrabajo";
+import { OficioIcon } from "@/components/icons";
+import { contarPorZona, direccion } from "@/lib/buscar";
+import { OFICIOS, equipos, miembrosDe, pesos, profesionales, trabajos, type Oficio } from "@/lib/data";
 
-import { useState } from "react";
-import { trabajos, type Oficio } from "@/lib/data";
-import JobCard from "@/components/JobCard";
-import { OficioIcon, PinIcon } from "@/components/icons";
-import { Logo } from "@/components/Logo";
-import EquiposCarrusel from "@/components/EquiposCarrusel";
-
-const oficios: (Oficio | "Todos")[] = [
-  "Todos",
-  "Albañil",
-  "Electricista",
-  "Plomero",
-  "Gasista",
-  "Pintor",
-];
-
-export default function Feed() {
-  const [filtro, setFiltro] = useState<Oficio | "Todos">("Todos");
-
-  const lista =
-    filtro === "Todos" ? trabajos : trabajos.filter((t) => t.oficio === filtro);
-
+export default function Inicio() {
   return (
-    <div>
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-line bg-bg/80 px-4 pb-3 pt-5 backdrop-blur-xl">
-        <div className="flex items-center justify-between">
-          <div className="md:hidden">
-            <Logo size={28} />
-          </div>
-          <p className="hidden text-sm font-semibold text-muted md:block">
-            Trabajos reales cerca tuyo
+    <>
+      <section className="ancho grid gap-8 py-8 lg:grid-cols-[1fr_1.15fr] lg:gap-12 lg:py-12">
+        <div>
+          <h1 className="text-5xl sm:text-6xl">Gente de oficio en La Plata</h1>
+          <p className="mb-6 mt-3 text-lg text-gris">
+            Mirá qué trabajos hizo cada uno y cuánto costaron antes de pedir un presupuesto.
           </p>
-          <button className="flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-2 text-xs font-medium text-muted">
-            <PinIcon size={13} className="text-accent" /> La Plata
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#9a9aa5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
+          <FormBusqueda />
         </div>
+        <Plano conteos={contarPorZona(profesionales)} enlace={(zona) => direccion({ zona })} />
+      </section>
 
-        {/* Filtros por oficio */}
-        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
-          {oficios.map((o) => {
-            const active = filtro === o;
-            return (
-              <button
-                key={o}
-                onClick={() => setFiltro(o)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? "bg-accent-strong text-white shadow-[0_4px_14px_rgba(249,115,22,0.35)]"
-                    : "border border-line bg-card text-muted"
-                }`}
-              >
-                {o !== "Todos" && <OficioIcon oficio={o as Oficio} size={13} />}
-                {o}
-              </button>
-            );
-          })}
+      <section className="bg-plano-claro py-8">
+        <div className="ancho">
+          <h2 className="text-3xl">Por oficio</h2>
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {(Object.keys(OFICIOS) as Oficio[]).map((id) => (
+              <li key={id}>
+                <Link
+                  href={direccion({ oficio: id })}
+                  className="flex min-h-12 items-center gap-2.5 rounded-sm border border-plano bg-hoja px-4 font-semibold hover:bg-plano hover:text-white"
+                >
+                  <OficioIcon oficio={id} size={20} />
+                  {OFICIOS[id]}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-      </header>
+      </section>
 
-      {/* Banner sin registro */}
-      <div className="mx-4 mt-4 rounded-2xl border border-accent-soft bg-accent-soft px-3.5 py-3 text-[12px] text-accent">
-        Mirá todo <b>sin registrarte</b>. Creás cuenta recién cuando querés
-        contactar a alguien.
-      </div>
+      <section className="ancho py-12">
+        <h2 className="text-4xl">Trabajos terminados</h2>
+        <ul className="mt-6 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {trabajos.map((t) => (
+            <TarjetaTrabajo key={t.id} t={t} />
+          ))}
+        </ul>
+      </section>
 
-      {/* Equipos */}
-      {filtro === "Todos" && <EquiposCarrusel />}
-
-      {/* Feed */}
-      <div className="flex flex-col gap-5 p-4">
-        {lista.map((t, i) => (
-          <div key={t.id} className="fade-up" style={{ animationDelay: `${i * 60}ms` }}>
-            <JobCard trabajo={t} />
-          </div>
-        ))}
-        <p className="py-4 text-center text-xs text-muted">
-          Seguí bajando · más trabajos de tu zona
-        </p>
-      </div>
-    </div>
+      <section className="ancho">
+        <h2 className="text-4xl">Equipos para obras completas</h2>
+        <ul className="mt-6 grid gap-6 md:grid-cols-2">
+          {equipos.map((e) => (
+            <li key={e.id} className="relative border-t-4 border-plano bg-hoja p-5 hover:bg-plano-claro">
+              <h3 className="text-3xl">
+                <Link href={`/equipo/${e.id}`} className="after:absolute after:inset-0">
+                  {e.nombre}
+                </Link>
+              </h3>
+              <p className="mt-2">{e.descripcion}</p>
+              <p className="mt-3 text-sm text-gris">
+                {miembrosDe(e).length} integrantes, desde {pesos(e.precioDesde)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }

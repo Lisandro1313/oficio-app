@@ -1,43 +1,47 @@
-// Datos falsos para la maqueta. Nada de esto es real.
+// Datos de ejemplo. Ninguna de estas personas, trabajos ni reseñas es real.
 
-export type Oficio =
-  | "Albañil"
-  | "Electricista"
-  | "Plomero"
-  | "Gasista"
-  | "Pintor";
+export const OFICIOS = {
+  albanileria: "Albañilería",
+  electricidad: "Electricidad",
+  plomeria: "Plomería",
+  gas: "Gas",
+  pintura: "Pintura",
+} as const;
 
-export const OFICIO_EMOJI: Record<Oficio, string> = {
-  Albañil: "🧱",
-  Electricista: "⚡",
-  Plomero: "🔧",
-  Gasista: "🔥",
-  Pintor: "🎨",
-};
+export const ZONAS = {
+  casco: "Casco urbano",
+  tolosa: "Tolosa",
+  gonnet: "Gonnet",
+  "city-bell": "City Bell",
+  "los-hornos": "Los Hornos",
+  "villa-elvira": "Villa Elvira",
+  altos: "Altos de San Lorenzo",
+  berisso: "Berisso",
+} as const;
+
+export type Oficio = keyof typeof OFICIOS;
+export type Zona = keyof typeof ZONAS;
+
+// Lo que llega por la dirección o por un formulario es texto cualquiera:
+// estas funciones comprueban que sea un valor de la lista.
+export const esOficio = (v: unknown): v is Oficio =>
+  typeof v === "string" && Object.hasOwn(OFICIOS, v);
+export const esZona = (v: unknown): v is Zona =>
+  typeof v === "string" && Object.hasOwn(ZONAS, v);
 
 export type Profesional = {
   id: string;
   nombre: string;
   oficio: Oficio;
-  barrio: string;
-  rating: number;
+  zona: Zona;
+  puntaje: number;
   trabajos: number;
-  verificado: boolean;
-  matriculado: boolean;
+  matricula: boolean;
   disponible: string;
-  respondeEn: string;
-  aniosExp: number;
-  radioKm: number;
+  anios: number;
   precioDesde: number;
   especialidades: string[];
-  herramientas: string[];
   garantia: string;
-  recomendadoPor: number;
-  avatar: string; // gradiente css
-  inicial: string;
-  // posición aproximada en el "mapa" (0-100)
-  mapX: number;
-  mapY: number;
   bio: string;
 };
 
@@ -46,161 +50,173 @@ export type Trabajo = {
   profId: string;
   titulo: string;
   descripcion: string;
-  barrio: string;
+  zona: Zona;
   oficio: Oficio;
-  precioRango: string;
+  precio: string;
   duracion: string;
   materiales: string;
-  fecha: string;
-  foto: string; // gradiente css (fallback / tinte)
-  img: string; // foto real
-  review: { texto: string; autor: string; rating: number };
+  foto: { src: string; alt: string; credito: string };
+  resena: { texto: string; autor: string; rating: number };
+};
+
+export type Equipo = {
+  id: string;
+  nombre: string;
+  descripcion: string;
+  miembros: string[]; // ids de profesionales
+  precioDesde: number;
 };
 
 export const profesionales: Profesional[] = [
   {
     id: "carlos-gomez",
     nombre: "Carlos Gómez",
-    oficio: "Electricista",
-    barrio: "Los Hornos",
-    rating: 4.8,
+    oficio: "electricidad",
+    zona: "los-hornos",
+    puntaje: 4.8,
     trabajos: 73,
-    verificado: true,
-    matriculado: true,
-    disponible: "Disponible mañana",
-    respondeEn: "Responde en ~20 min",
-    aniosExp: 14,
-    radioKm: 15,
+    matricula: true,
+    disponible: "Mañana",
+    anios: 14,
     precioDesde: 18000,
     especialidades: ["Recableados", "Tableros y térmicas", "Urgencias"],
-    herramientas: ["Pinza amperométrica", "Detector de tensión", "Escalera 6m"],
-    garantia: "6 meses sobre instalación",
-    recomendadoPor: 8,
-    avatar: "linear-gradient(135deg,#f59e0b,#ea580c)",
-    inicial: "CG",
-    mapX: 62,
-    mapY: 58,
-    bio: "Electricista matriculado. Recableados completos, tableros y urgencias. Trabajo prolijo y a tiempo.",
+    garantia: "6 meses sobre la instalación",
+    bio: "Recableados completos, tableros y urgencias. Entrega el detalle de cada circuito.",
   },
   {
     id: "ramon-fernandez",
     nombre: "Ramón Fernández",
-    oficio: "Albañil",
-    barrio: "Tolosa",
-    rating: 4.9,
+    oficio: "albanileria",
+    zona: "tolosa",
+    puntaje: 4.9,
     trabajos: 112,
-    verificado: true,
-    matriculado: false,
-    disponible: "Agenda para la semana que viene",
-    respondeEn: "Responde en ~1 h",
-    aniosExp: 22,
-    radioKm: 20,
+    matricula: false,
+    disponible: "La semana que viene",
+    anios: 22,
     precioDesde: 25000,
     especialidades: ["Parrillas", "Contrapisos", "Revoques", "Muros"],
-    herramientas: ["Hormigonera", "Nivel láser", "Andamios"],
-    garantia: "1 año sobre estructura",
-    recomendadoPor: 12,
-    avatar: "linear-gradient(135deg,#f97316,#b91c1c)",
-    inicial: "RF",
-    mapX: 40,
-    mapY: 28,
-    bio: "22 años levantando paredes en La Plata. Parrillas, contrapisos y ampliaciones. Presupuesto sin cargo.",
+    garantia: "1 año sobre la estructura",
+    bio: "Parrillas, contrapisos y ampliaciones. Trabaja con dos ayudantes.",
   },
   {
     id: "lucia-moreno",
     nombre: "Lucía Moreno",
-    oficio: "Pintor",
-    barrio: "Villa Elvira",
-    rating: 4.7,
+    oficio: "pintura",
+    zona: "villa-elvira",
+    puntaje: 4.7,
     trabajos: 54,
-    verificado: true,
-    matriculado: false,
-    disponible: "Disponible esta semana",
-    respondeEn: "Responde en ~40 min",
-    aniosExp: 9,
-    radioKm: 12,
+    matricula: false,
+    disponible: "Esta semana",
+    anios: 9,
     precioDesde: 12000,
     especialidades: ["Interiores", "Frentes", "Impermeabilización"],
-    herramientas: ["Pistola airless", "Andamio", "Hidrolavadora"],
-    garantia: "6 meses sobre pintura",
-    recomendadoPor: 5,
-    avatar: "linear-gradient(135deg,#38bdf8,#6366f1)",
-    inicial: "LM",
-    mapX: 74,
-    mapY: 44,
-    bio: "Pintura de interiores y frentes. Prolija, limpia y a tiempo. Trabajo con y sin materiales.",
+    garantia: "6 meses sobre la pintura",
+    bio: "Interiores y frentes, con o sin materiales. Cubre pisos y muebles antes de empezar.",
   },
   {
     id: "juan-perez",
     nombre: "Juan Pérez",
-    oficio: "Plomero",
-    barrio: "Casco Urbano",
-    rating: 4.6,
+    oficio: "plomeria",
+    zona: "casco",
+    puntaje: 4.6,
     trabajos: 88,
-    verificado: true,
-    matriculado: true,
-    disponible: "Atiende urgencias hoy",
-    respondeEn: "Responde en ~15 min",
-    aniosExp: 17,
-    radioKm: 18,
+    matricula: true,
+    disponible: "Hoy, urgencias",
+    anios: 17,
     precioDesde: 15000,
     especialidades: ["Pérdidas", "Destapaciones", "Termotanques"],
-    herramientas: ["Máquina destapadora", "Soldadora de caños", "Cámara de inspección"],
-    garantia: "3 meses sobre reparación",
-    recomendadoPor: 9,
-    avatar: "linear-gradient(135deg,#22d3ee,#0ea5e9)",
-    inicial: "JP",
-    mapX: 50,
-    mapY: 48,
-    bio: "Plomero matriculado. Urgencias, pérdidas y termotanques. Voy el mismo día.",
+    garantia: "3 meses sobre la reparación",
+    bio: "Pérdidas, destapaciones y termotanques. Busca la pérdida con cámara antes de romper.",
   },
   {
     id: "diego-sosa",
     nombre: "Diego Sosa",
-    oficio: "Gasista",
-    barrio: "City Bell",
-    rating: 4.9,
+    oficio: "gas",
+    zona: "city-bell",
+    puntaje: 4.9,
     trabajos: 61,
-    verificado: true,
-    matriculado: true,
-    disponible: "Disponible en 2 días",
-    respondeEn: "Responde en ~30 min",
-    aniosExp: 19,
-    radioKm: 25,
+    matricula: true,
+    disponible: "En dos días",
+    anios: 19,
     precioDesde: 20000,
-    especialidades: ["Matrícula gas", "Calefones", "Estufas", "Finales de obra"],
-    herramientas: ["Detector de fugas", "Manómetro", "Soldadora"],
-    garantia: "Certificado y matrícula incluidos",
-    recomendadoPor: 7,
-    avatar: "linear-gradient(135deg,#fb7185,#e11d48)",
-    inicial: "DS",
-    mapX: 22,
-    mapY: 66,
-    bio: "Gasista matriculado. Calefones, estufas y finales de obra con certificado habilitante.",
+    especialidades: ["Calefones", "Estufas", "Final de obra"],
+    garantia: "Certificado incluido",
+    bio: "Calefones, estufas y finales de obra, con prueba de hermeticidad.",
   },
   {
     id: "marta-quiroga",
     nombre: "Marta Quiroga",
-    oficio: "Electricista",
-    barrio: "Berisso",
-    rating: 4.5,
+    oficio: "electricidad",
+    zona: "berisso",
+    puntaje: 4.5,
     trabajos: 37,
-    verificado: false,
-    matriculado: false,
-    disponible: "Disponible esta semana",
-    respondeEn: "Responde en ~2 h",
-    aniosExp: 6,
-    radioKm: 10,
+    matricula: false,
+    disponible: "Esta semana",
+    anios: 6,
     precioDesde: 14000,
-    especialidades: ["Instalación de luces", "Enchufes", "Pequeñas reformas"],
-    herramientas: ["Taladro", "Pelacables", "Tester"],
+    especialidades: ["Luces", "Enchufes", "Ventiladores de techo"],
     garantia: "3 meses",
-    recomendadoPor: 3,
-    avatar: "linear-gradient(135deg,#a3e635,#16a34a)",
-    inicial: "MQ",
-    mapX: 78,
-    mapY: 74,
-    bio: "Instalaciones chicas y reparaciones en el día. Presupuesto rápido por WhatsApp.",
+    bio: "Instalaciones chicas y arreglos en el día.",
+  },
+  {
+    id: "nestor-ibarra",
+    nombre: "Néstor Ibarra",
+    oficio: "gas",
+    zona: "tolosa",
+    puntaje: 4.6,
+    trabajos: 45,
+    matricula: true,
+    disponible: "En tres días",
+    anios: 12,
+    precioDesde: 18000,
+    especialidades: ["Calefactores", "Cocinas", "Pérdidas de gas"],
+    garantia: "6 meses",
+    bio: "Instalación y revisión de artefactos. Mide monóxido en cada visita.",
+  },
+  {
+    id: "paula-rios",
+    nombre: "Paula Ríos",
+    oficio: "plomeria",
+    zona: "gonnet",
+    puntaje: 4.8,
+    trabajos: 49,
+    matricula: true,
+    disponible: "Mañana",
+    anios: 11,
+    precioDesde: 16000,
+    especialidades: ["Baños completos", "Bombas de agua", "Tanques"],
+    garantia: "6 meses",
+    bio: "Baños completos, tanques y bombas. Pasa la lista de materiales antes de empezar.",
+  },
+  {
+    id: "oscar-benitez",
+    nombre: "Óscar Benítez",
+    oficio: "albanileria",
+    zona: "altos",
+    puntaje: 4.4,
+    trabajos: 31,
+    matricula: false,
+    disponible: "Esta semana",
+    anios: 8,
+    precioDesde: 19000,
+    especialidades: ["Cerámicos", "Revoques", "Humedad"],
+    garantia: "6 meses",
+    bio: "Colocación de cerámicos y arreglo de humedad en cimientos.",
+  },
+  {
+    id: "silvia-acosta",
+    nombre: "Silvia Acosta",
+    oficio: "pintura",
+    zona: "casco",
+    puntaje: 4.9,
+    trabajos: 66,
+    matricula: false,
+    disponible: "En diez días",
+    anios: 15,
+    precioDesde: 16000,
+    especialidades: ["Placa de yeso", "Aberturas", "Interiores"],
+    garantia: "1 año",
+    bio: "Interiores, aberturas y arreglo de placas antes de pintar.",
   },
 ];
 
@@ -211,15 +227,13 @@ export const trabajos: Trabajo[] = [
     titulo: "Terminamos esta parrilla en Tolosa",
     descripcion:
       "Parrilla de ladrillo visto con mesada y guardado de leña. Se hizo contrapiso nuevo y campana de tiro balanceado.",
-    barrio: "Tolosa",
-    oficio: "Albañil",
-    precioRango: "$380.000 – $460.000",
+    zona: "tolosa",
+    oficio: "albanileria",
+    precio: "$380.000 – $460.000",
     duracion: "4 días",
     materiales: "Ladrillo visto, hierro, cemento, refractarios",
-    fecha: "Hace 2 días",
-    foto: "linear-gradient(135deg,#fb923c,#7c2d12)",
-    img: "/trabajos/t1.jpg",
-    review: {
+    foto: { src: "/trabajos/t1.jpg", alt: "Parrilla de ladrillo visto con mesada", credito: "Sheep\"R\"Us, CC BY-NC-ND" },
+    resena: {
       texto: "Impecable el laburo. Prolijo, puntual y dejó todo limpio. Recontra recomendado.",
       autor: "Sofía R.",
       rating: 5,
@@ -231,15 +245,13 @@ export const trabajos: Trabajo[] = [
     titulo: "Recableado completo de una casa en Villa Elvira",
     descripcion:
       "Se cambió tablero, térmicas y todo el cableado antiguo por uno nuevo con disyuntor. Casa de 3 ambientes.",
-    barrio: "Villa Elvira",
-    oficio: "Electricista",
-    precioRango: "$210.000 – $280.000",
+    zona: "villa-elvira",
+    oficio: "electricidad",
+    precio: "$210.000 – $280.000",
     duracion: "2 días",
     materiales: "Cable, tablero, térmicas, disyuntor",
-    fecha: "Hace 3 días",
-    foto: "linear-gradient(135deg,#fbbf24,#b45309)",
-    img: "/trabajos/t2.jpg",
-    review: {
+    foto: { src: "/trabajos/t2.jpg", alt: "Dos personas midiendo una instalación eléctrica", credito: "Howard County Library System, CC BY-NC-ND" },
+    resena: {
       texto: "Quedó todo funcionando perfecto y explicó cada cosa. Un genio.",
       autor: "Martín L.",
       rating: 5,
@@ -251,15 +263,13 @@ export const trabajos: Trabajo[] = [
     titulo: "Cambio de termotanque y reparación de pérdida",
     descripcion:
       "Pérdida en la conexión del termotanque. Se cambió el equipo por uno nuevo y se rehízo la instalación de agua caliente.",
-    barrio: "Casco Urbano",
-    oficio: "Plomero",
-    precioRango: "$90.000 – $130.000",
+    zona: "casco",
+    oficio: "plomeria",
+    precio: "$90.000 – $130.000",
     duracion: "1 día",
     materiales: "Termotanque, caños, uniones",
-    fecha: "Hace 5 días",
-    foto: "linear-gradient(135deg,#38bdf8,#075985)",
-    img: "/trabajos/t3.jpg",
-    review: {
+    foto: { src: "/trabajos/t3.jpg", alt: "Grifería de bañera", credito: "Unsplash" },
+    resena: {
       texto: "Vino el mismo día que lo llamé. Rápido y honesto con el precio.",
       autor: "Andrea P.",
       rating: 4,
@@ -271,15 +281,13 @@ export const trabajos: Trabajo[] = [
     titulo: "Pintura completa de living y frente",
     descripcion:
       "Interior en látex lavable y frente con impermeabilizante. Se hizo enduido y lijado previo. Colores elegidos con el cliente.",
-    barrio: "Villa Elvira",
-    oficio: "Pintor",
-    precioRango: "$150.000 – $220.000",
+    zona: "villa-elvira",
+    oficio: "pintura",
+    precio: "$150.000 – $220.000",
     duracion: "3 días",
     materiales: "Látex lavable, enduido, impermeabilizante",
-    fecha: "Hace 1 semana",
-    foto: "linear-gradient(135deg,#818cf8,#3730a3)",
-    img: "/trabajos/t4.jpg",
-    review: {
+    foto: { src: "/trabajos/t4.jpg", alt: "Rodillo pintando una pared de celeste", credito: "Unsplash" },
+    resena: {
       texto: "Dejó todo cubierto y prolijísimo. El frente quedó como nuevo.",
       autor: "Gabriel M.",
       rating: 5,
@@ -291,15 +299,13 @@ export const trabajos: Trabajo[] = [
     titulo: "Instalación de calefón y final de obra",
     descripcion:
       "Colocación de calefón, prueba de hermeticidad y certificado de gas para el final de obra. Todo con matrícula.",
-    barrio: "City Bell",
-    oficio: "Gasista",
-    precioRango: "$120.000 – $170.000",
+    zona: "city-bell",
+    oficio: "gas",
+    precio: "$120.000 – $170.000",
     duracion: "1 día",
     materiales: "Calefón, caño epoxi, llaves de paso",
-    fecha: "Hace 1 semana",
-    foto: "linear-gradient(135deg,#fb7185,#9f1239)",
-    img: "/trabajos/t5.jpg",
-    review: {
+    foto: { src: "/trabajos/t5.jpg", alt: "Persona ajustando válvulas de caños con manómetros", credito: "European Union in Ukraine, CC BY-SA" },
+    resena: {
       texto: "Muy profesional, dejó el certificado en mano. Tranquilidad total.",
       autor: "Verónica T.",
       rating: 5,
@@ -311,15 +317,13 @@ export const trabajos: Trabajo[] = [
     titulo: "Contrapiso y carpeta para ampliación",
     descripcion:
       "Base para una habitación nueva de 16 m². Contrapiso, carpeta niveladora y previsión para el piso cerámico.",
-    barrio: "Tolosa",
-    oficio: "Albañil",
-    precioRango: "$260.000 – $320.000",
+    zona: "tolosa",
+    oficio: "albanileria",
+    precio: "$260.000 – $320.000",
     duracion: "3 días",
     materiales: "Cemento, arena, malla, hierro",
-    fecha: "Hace 2 semanas",
-    foto: "linear-gradient(135deg,#facc15,#78350f)",
-    img: "/trabajos/t6.jpg",
-    review: {
+    foto: { src: "/trabajos/t6.jpg", alt: "Obra con hierros y encofrado vista desde arriba", credito: "Unsplash" },
+    resena: {
       texto: "Nivelado perfecto. Cumplió con el presupuesto sin sorpresas.",
       autor: "Hernán C.",
       rating: 5,
@@ -327,62 +331,30 @@ export const trabajos: Trabajo[] = [
   },
 ];
 
-export type Equipo = {
-  id: string;
-  nombre: string;
-  descripcion: string;
-  oficios: Oficio[];
-  miembros: string[]; // ids de profesionales
-  cover: string;
-  trabajos: number;
-  rating: number;
-  zona: string;
-  desde: number;
-};
-
 export const equipos: Equipo[] = [
   {
     id: "construccion-360",
     nombre: "Construcción 360",
     descripcion:
-      "Reforma completa llave en mano. Coordinamos albañilería, electricidad, plomería, gas y pintura entre todos. Vos hablás con una sola persona y nosotros nos organizamos.",
-    oficios: ["Albañil", "Electricista", "Plomero", "Gasista", "Pintor"],
-    miembros: [
-      "ramon-fernandez",
-      "carlos-gomez",
-      "juan-perez",
-      "diego-sosa",
-      "lucia-moreno",
-    ],
-    cover: "/trabajos/t6.jpg",
-    trabajos: 47,
-    rating: 4.9,
-    zona: "La Plata y alrededores",
-    desde: 350000,
+      "Reformas completas. Coordinan albañilería, electricidad, agua, gas y pintura, y hablás con una sola persona.",
+    miembros: ["ramon-fernandez", "carlos-gomez", "juan-perez", "diego-sosa", "lucia-moreno"],
+    precioDesde: 350000,
   },
   {
     id: "bano-express",
     nombre: "Baño Express",
     descripcion:
-      "Nos especializamos en baños completos: rompemos, hacemos plomería nueva, revocamos, colocamos y pintamos. Tu baño nuevo en una semana.",
-    oficios: ["Plomero", "Albañil", "Pintor"],
-    miembros: ["juan-perez", "ramon-fernandez", "lucia-moreno"],
-    cover: "/trabajos/t3.jpg",
-    trabajos: 23,
-    rating: 4.8,
-    zona: "La Plata",
-    desde: 480000,
+      "Baños completos: demolición, plomería nueva, revoque, colocación y pintura.",
+    miembros: ["paula-rios", "oscar-benitez", "silvia-acosta"],
+    precioDesde: 480000,
   },
 ];
 
-export function getEquipo(id: string) {
-  return equipos.find((e) => e.id === id);
-}
+export const getProfesional = (id: string) => profesionales.find((p) => p.id === id);
+export const getTrabajo = (id: string) => trabajos.find((t) => t.id === id);
+export const getEquipo = (id: string) => equipos.find((e) => e.id === id);
 
-export function getProfesional(id: string) {
-  return profesionales.find((p) => p.id === id);
-}
+export const miembrosDe = (equipo: Equipo) =>
+  profesionales.filter((p) => equipo.miembros.includes(p.id));
 
-export function trabajosDeProfesional(id: string) {
-  return trabajos.filter((t) => t.profId === id);
-}
+export const pesos = (n: number) => "$" + n.toLocaleString("es-AR");

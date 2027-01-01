@@ -1,14 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { leerGuardados } from "./guardados.ts";
 
 const KEY = "oficio_saved";
 const listeners = new Set<() => void>();
 
-function emit() {
-  listeners.forEach((l) => l());
-}
-
+// Avisa a la misma pestaña; "storage" avisa a las demás.
 function subscribe(cb: () => void) {
   listeners.add(cb);
   window.addEventListener("storage", cb);
@@ -18,25 +16,27 @@ function subscribe(cb: () => void) {
   };
 }
 
-function snapshot() {
-  return localStorage.getItem(KEY) ?? "[]";
+function leerTexto() {
+  try {
+    return localStorage.getItem(KEY) ?? "[]";
+  } catch {
+    return "[]"; // navegador con el almacenamiento bloqueado
+  }
 }
 
-export function toggleSaved(id: string) {
-  const cur: string[] = JSON.parse(localStorage.getItem(KEY) ?? "[]");
-  const next = cur.includes(id)
-    ? cur.filter((x) => x !== id)
-    : [id, ...cur];
-  localStorage.setItem(KEY, JSON.stringify(next));
-  emit();
+function toggle(id: string) {
+  const ids = leerGuardados(leerTexto());
+  const nuevos = ids.includes(id) ? ids.filter((x) => x !== id) : [id, ...ids];
+  try {
+    localStorage.setItem(KEY, JSON.stringify(nuevos));
+  } catch {
+    return;
+  }
+  listeners.forEach((avisar) => avisar());
 }
 
 export function useSaved() {
-  const raw = useSyncExternalStore(subscribe, snapshot, () => "[]");
-  const ids: string[] = JSON.parse(raw);
-  return {
-    ids,
-    isSaved: (id: string) => ids.includes(id),
-    toggle: toggleSaved,
-  };
+  // null mientras se arma en el servidor: ahí no hay localStorage
+  const texto = useSyncExternalStore<string | null>(subscribe, leerTexto, () => null);
+  return { ids: leerGuardados(texto), cargando: texto === null, toggle };
 }

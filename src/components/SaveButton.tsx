@@ -1,37 +1,23 @@
 "use client";
 
-import { useSaved } from "@/lib/useSaved";
 import { HeartIcon } from "@/components/icons";
+import { useSaved } from "@/lib/useSaved";
 
-export default function SaveButton({
-  id,
-  size = 20,
-  variant = "circle",
-}: {
-  id: string;
-  size?: number;
-  variant?: "circle" | "plain";
-}) {
-  const { isSaved, toggle } = useSaved();
-  const saved = isSaved(id);
+export default function SaveButton({ id, nombre }: { id: string; nombre: string }) {
+  const { ids, toggle } = useSaved();
+  const guardado = ids.includes(id);
 
   return (
     <button
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        toggle(id);
-      }}
-      aria-label={saved ? "Quitar de guardados" : "Guardar"}
-      className={
-        variant === "circle"
-          ? `flex h-10 w-10 items-center justify-center rounded-full border border-line bg-card/80 backdrop-blur transition active:scale-90 ${
-              saved ? "text-accent" : "text-muted"
-            }`
-          : `transition active:scale-90 ${saved ? "text-accent" : "text-muted"}`
-      }
+      type="button"
+      onClick={() => toggle(id)}
+      aria-pressed={guardado}
+      aria-label={`Guardar a ${nombre}`}
+      className={`relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-sm border bg-hoja hover:border-tinta ${
+        guardado ? "border-plano text-plano" : "border-linea text-gris"
+      }`}
     >
-      <HeartIcon size={size} filled={saved} />
+      <HeartIcon size={21} filled={guardado} />
     </button>
   );
 }

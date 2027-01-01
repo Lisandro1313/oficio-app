@@ -1,39 +1,65 @@
-# 🛠️ Oficio
+# Oficio
 
-Prototipo de una red social de oficios para La Plata: encontrar albañiles, electricistas, plomeros, gasistas y pintores a partir de sus trabajos.
+Demo of a directory of tradespeople in La Plata, Argentina: bricklayers, electricians, plumbers, gas fitters and painters. Search by need, trade or area, look at past jobs and their cost, and fill in a quote request. The interface is in Spanish.
 
-![Inicio, mapa y perfil (datos de ejemplo)](docs/capturas.png)
+![Home, search and quote request](docs/capturas.png)
 
-> Es una maqueta: las personas, los trabajos y las reseñas son inventados. No tiene servidor, pagos ni cuentas reales.
+> **This is a demo with sample data.** The people, jobs, prices and reviews are made up. There are no accounts or payments, and quote requests are neither sent nor stored.
 
-## Qué se puede probar
+## What works
 
-- **Inicio:** trabajos publicados, con filtro por oficio.
-- **Mapa:** profesionales de la zona, sobre un mapa ilustrado.
-- **Buscar:** se escribe el problema («pérdida de agua urgente») y detecta el oficio.
-- **Perfil:** trabajos, reseñas, matrícula, recomendaciones y disponibilidad.
-- **Guardados:** quedan en el navegador.
+- **Search** in plain words: "pierde agua el termotanque en Tolosa" becomes plumbing in Tolosa, and the page says what it understood.
+- **Filters** by trade, area and licence. They live in the URL, so a search can be shared.
+- **Area map**: a sketch of the city with its diagonals. Each area is a link with its number of results.
+- **Profiles, jobs and teams**, each on its own page.
+- **Quote request** checked on the server. It rejects phone numbers and emails, and returns a summary.
+- **Saved profiles**, kept only in the browser.
 
-Se recorre todo sin registrarse.
+Search and the quote request also work without JavaScript.
 
-## Tecnologías
+## Stack
 
-Next.js 15, React, TypeScript y Tailwind CSS 4.
+Next.js 16 (App Router, Server Components, Server Actions), React 19, TypeScript and Tailwind CSS 4. Tests use Node's built-in test runner.
 
-## Cómo correrla
+## Run it
+
+Needs Node 22.18 or later.
 
 ```bash
 npm install
-npm run dev
+npm run dev     # http://localhost:3000
+npm test
+npm run build
 ```
 
-Abrí http://localhost:3000.
+The build downloads the fonts from Google Fonts, so it needs an internet connection.
 
-## Estructura
+## Where things are
 
 ```
 src/
-├── app/          una carpeta por pantalla
-├── components/   tarjetas, navegación e íconos
-└── lib/data.ts   los datos de ejemplo
+├── app/               one folder per page
+│   └── presupuesto/   form and server action
+├── components/        map, cards, search form
+└── lib/
+    ├── data.ts        sample data and lists of trades and areas
+    ├── buscar.ts      search and filters
+    └── pedido.ts      quote request validation
+tests/
 ```
+
+## Security
+
+- URL and form values are checked against fixed lists on the server.
+- Headers: Content-Security-Policy, `nosniff`, Referrer-Policy and Permissions-Policy. The CSP allows inline scripts because Next.js needs them on static pages.
+
+## Photos
+
+Illustrative only; they do not show the jobs described.
+
+| File | Credit |
+|---|---|
+| `t1.jpg` | Sheep"R"Us, CC BY-NC-ND |
+| `t2.jpg` | Howard County Library System, CC BY-NC-ND |
+| `t5.jpg` | European Union in Ukraine, CC BY-SA |
+| `t3.jpg`, `t4.jpg`, `t6.jpg` | Unsplash |
